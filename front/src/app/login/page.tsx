@@ -71,7 +71,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* ВРЕМЕННЫЙ БЛОК ДЛЯ ТЕСТИРОВАНИЯ РОЛЕЙ */}
+          {/* это временный элемент выбора ролей. просто на проверку. далее планируется уводить каждую роль в свою страницу */}
           <div className="pt-2">
             <label className="block text-sm font-medium text-gray-700 mb-1">Тестовая роль (тег)</label>
             <select

@@ -40,8 +40,6 @@ export default function WaitPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 pt-6 pb-8 space-y-6">
-      
-      {/* Кнопка назад и заголовок */}
       <div className="flex items-center gap-3">
         <Link href="/passenger" className="p-2 bg-white rounded-full shadow-sm border border-gray-200 hover:bg-gray-50 transition">
           <ArrowLeft size={20} className="text-gray-600" />
