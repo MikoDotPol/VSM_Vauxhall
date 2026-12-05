@@ -35,7 +35,6 @@ export function StationCombobox({ value, onChange, placeholder }: StationCombobo
       station.city.toLowerCase().includes(search.toLowerCase())
   );
 
-  // Ищем вокзал по названию (value теперь содержит title, а не code)
   const selectedStation = STATIONS.find((s) => s.title === value);
 
   return (
@@ -76,7 +75,7 @@ export function StationCombobox({ value, onChange, placeholder }: StationCombobo
                   key={station.code}
                   value={station.code}
                   onSelect={() => {
-                    onChange(station.title);  // ← ИСПРАВЛЕНО: передаём название, а не код
+                    onChange(station.title);
                     setOpen(false);
                     setSearch('');
                   }}
@@ -84,7 +83,7 @@ export function StationCombobox({ value, onChange, placeholder }: StationCombobo
                   <Check
                     className={cn(
                       'mr-2 h-4 w-4',
-                      value === station.title ? 'opacity-100' : 'opacity-0'  // ← ИСПРАВЛЕНО: сравниваем с title
+                      value === station.title ? 'opacity-100' : 'opacity-0'
                     )}
                   />
                   {station.title} ({station.city})

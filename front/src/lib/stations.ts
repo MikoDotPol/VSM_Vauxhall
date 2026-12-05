@@ -65,12 +65,12 @@ export const STATIONS: Station[] = [
   },
 ];
 
-// Поиск вокзала по коду
+//поиск по коду (теперь не нужно)
 export function getStationByCode(code: string): Station | undefined {
   return STATIONS.find(station => station.code === code);
 }
 
-// Поиск вокзала по названию (для работы с SearchContext)
+//поиск вокзала по названию
 export function getStationByName(name: string): Station | undefined {
   if (!name) return undefined;
   return STATIONS.find(
@@ -78,7 +78,7 @@ export function getStationByName(name: string): Station | undefined {
   );
 }
 
-// Поиск вокзалов по городу
+//поиск вокзалов по городу (пока не нужно)
 export function getStationsByCity(city: string): Station[] {
   return STATIONS.filter(
     station => station.city.toLowerCase() === city.toLowerCase()
