@@ -4,27 +4,17 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useSearch } from '@/contexts/SearchContext';
 import { StationCombobox } from '@/components/passenger/StationCombobox';
+import StationMap from '@/components/maps/StationMap';
+import { MAP_POINTS } from '@/lib/stationMap';
 import { ArrowLeft, Clock, Info, Coffee, ShoppingBag } from 'lucide-react';
-
-const StationMapSVG = () => (
-  <svg viewBox="0 0 800 400" className="w-full h-80 bg-gray-100 rounded-lg">
-    <rect x="50" y="50" width="700" height="300" fill="#f8fafc" stroke="#94a3b8" strokeWidth="2" rx="8" />
-    <rect x="350" y="350" width="100" height="20" fill="#3b82f6" rx="4" />
-    <text x="400" y="365" textAnchor="middle" fontSize="12" fill="white">Вход</text>
-    <rect x="100" y="100" width="250" height="150" fill="#e0f2fe" stroke="#7dd3fc" strokeWidth="2" rx="8" />
-    <text x="225" y="180" textAnchor="middle" fontSize="14" fill="#0369a1">Зал ожидания</text>
-    <rect x="450" y="100" width="200" height="100" fill="#fef3c7" stroke="#fcd34d" strokeWidth="2" rx="8" />
-    <text x="550" y="155" textAnchor="middle" fontSize="14" fill="#92400e">Кассы</text>
-    <rect x="100" y="280" width="600" height="40" fill="#f1f5f9" stroke="#cbd5e1" strokeWidth="2" rx="4" />
-    <text x="400" y="305" textAnchor="middle" fontSize="14" fill="#475569">Платформа 1</text>
-    <circle cx="650" cy="250" r="20" fill="#fce7f3" stroke="#f472b6" strokeWidth="2" />
-    <text x="650" y="255" textAnchor="middle" fontSize="10" fill="#9d174d">☕</text>
-  </svg>
-);
 
 export default function WaitPage() {
   const { search, updateSearch } = useSearch();
 
+  const [selectedFrom, setSelectedFrom] = useState<string | undefined>('entrance-main');
+  const [selectedTo, setSelectedTo] = useState<string | undefined>('platform-3');
+
+  // Синхронизация: если выбран вокзал на главной — подставляем его
   useEffect(() => {
     const updates: Record<string, string> = {};
     if (!search.station && search.fromStation) {
@@ -38,8 +28,16 @@ export default function WaitPage() {
     }
   }, [search.station, search.fromStation, search.waitTime, search.time, updateSearch]);
 
+  const fromPoint = MAP_POINTS.find(p => p.id === selectedFrom);
+  const toPoint = MAP_POINTS.find(p => p.id === selectedTo);
+
+  // Показываем только точки, у которых есть название (не waypoints)
+  const selectablePoints = MAP_POINTS.filter(p => p.label && p.type !== 'waypoint');
+
   return (
     <div className="max-w-4xl mx-auto px-4 pt-6 pb-8 space-y-6">
+      
+      {/* Заголовок */}
       <div className="flex items-center gap-3">
         <Link href="/passenger" className="p-2 bg-white rounded-full shadow-sm border border-gray-200 hover:bg-gray-50 transition">
           <ArrowLeft size={20} className="text-gray-600" />
@@ -47,8 +45,9 @@ export default function WaitPage() {
         <h1 className="text-2xl font-bold text-gray-800">Ожидание поезда</h1>
       </div>
 
+      {/* Параметры ожидания */}
       <section className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-4">
-        <h2 className="flex items-center gap-2 font-bold text-gray-800 mb-2">
+        <h2 className="flex items-center gap-2 font-bold text-gray-800">
           <Clock size={20} /> Параметры ожидания
         </h2>
         <div>
@@ -70,32 +69,83 @@ export default function WaitPage() {
         </div>
       </section>
 
-      <section className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-        <h2 className="font-bold text-gray-800 mb-4">Схема вокзала</h2>
-        {search.station ? (
-          <StationMapSVG />
-        ) : (
-          <p className="text-gray-500 text-center py-12 bg-gray-50 rounded-lg">Выберите вокзал, чтобы увидеть схему</p>
+      {/* Навигация по вокзалу */}
+      <section className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-4">
+        <h2 className="font-bold text-gray-800">Навигация по вокзалу</h2>
+        <p className="text-sm text-gray-600">
+          Выберите, где вы находитесь и куда нужно попасть. Маршрут построится автоматически.
+        </p>
+
+        {/* Селекторы точек */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">Я сейчас здесь</label>
+            <select
+              value={selectedFrom || ''}
+              onChange={(e) => setSelectedFrom(e.target.value || undefined)}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">— выберите точку —</option>
+              {selectablePoints.map(p => (
+                <option key={p.id} value={p.id}>{p.label}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">Мне нужно в</label>
+            <select
+              value={selectedTo || ''}
+              onChange={(e) => setSelectedTo(e.target.value || undefined)}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">— выберите точку —</option>
+              {selectablePoints.map(p => (
+                <option key={p.id} value={p.id}>{p.label}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Карта */}
+        <StationMap
+          selectedFrom={selectedFrom}
+          selectedTo={selectedTo}
+          onFromChange={setSelectedFrom}
+          onToChange={setSelectedTo}
+        />
+
+        {fromPoint && toPoint && (
+          <p className="text-sm text-gray-600 flex items-center gap-2 pt-2 border-t border-gray-100">
+            <span className="inline-block w-3 h-3 rounded-full bg-blue-600"></span>
+            <span className="font-medium">{fromPoint.label}</span>
+            <span className="text-gray-400">→</span>
+            <span className="inline-block w-3 h-3 rounded-full bg-red-600"></span>
+            <span className="font-medium">{toPoint.label}</span>
+          </p>
         )}
       </section>
 
+      {/* Информация о вокзале */}
       <section className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
         <h2 className="flex items-center gap-2 font-bold text-gray-800 mb-4">
           <Info size={20} /> Информация о вокзале
         </h2>
-        <p className="text-gray-500 text-sm">Здесь будет отображаться информация о залах ожидания, кассах и правилах вокзала.</p>
+        <p className="text-gray-500 text-sm">
+          Здесь будет отображаться информация о залах ожидания, кассах и правилах вокзала.
+        </p>
       </section>
 
+      {/* Сервисы */}
       <section className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
         <h2 className="flex items-center gap-2 font-bold text-gray-800 mb-4">
           <Coffee size={20} /> Сервисы на вокзале
         </h2>
         <div className="grid grid-cols-2 gap-3">
-          <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg text-sm text-gray-400">
-            <Coffee size={18} /> Кофейня
+          <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg text-sm text-gray-600">
+            <Coffee size={18} className="text-gray-400" /> Кофейня
           </div>
-          <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg text-sm text-gray-400">
-            <ShoppingBag size={18} /> Магазины
+          <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-lg text-sm text-gray-600">
+            <ShoppingBag size={18} className="text-gray-400" /> Магазины
           </div>
         </div>
         <p className="text-xs text-gray-400 mt-3">Интеграция с сервисами появится позже.</p>
