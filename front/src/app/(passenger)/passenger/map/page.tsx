@@ -7,7 +7,6 @@ import Link from 'next/link';
 import { useSearch } from '@/contexts/SearchContext';
 import { STATIONS, type Station } from '@/lib/stations';
 
-// Ленивая загрузка карты
 const StationLocationMap = dynamic(
   () => import('@/components/maps/StationLocationMap'),
   {
@@ -24,7 +23,6 @@ export default function MapPage() {
   const { search, updateSearch } = useSearch();
   const [selectedStation, setSelectedStation] = useState<Station>(STATIONS[0]);
 
-  // Синхронизация: когда меняется fromStation в контексте, обновляем выбранный вокзал
   useEffect(() => {
     if (search.fromStation) {
       const found = STATIONS.find(
@@ -47,8 +45,7 @@ export default function MapPage() {
   return (
     <div className="min-h-screen pb-16">
       <main className="max-w-4xl mx-auto px-4 pt-6 space-y-4">
-        
-        {/* Кнопка назад и динамический заголовок */}
+
         <div className="flex items-center gap-3">
           <Link href="/passenger" className="p-2 bg-white rounded-full shadow-sm border border-gray-200 hover:bg-gray-50 transition">
             <ArrowLeft size={20} className="text-gray-600" />
@@ -56,7 +53,6 @@ export default function MapPage() {
           <h1 className="text-2xl font-bold text-gray-800">{selectedStation.title}</h1>
         </div>
 
-        {/* Выбор вокзала */}
         <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Выберите вокзал
@@ -74,7 +70,6 @@ export default function MapPage() {
           </select>
         </div>
 
-        {/* Карточка с информацией и картой */}
         <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-4">
           <div className="space-y-1">
             <p className="text-gray-600">
@@ -87,7 +82,6 @@ export default function MapPage() {
             )}
           </div>
 
-          {/* Сама карта */}
           <StationLocationMap station={selectedStation} />
         </div>
       </main>
