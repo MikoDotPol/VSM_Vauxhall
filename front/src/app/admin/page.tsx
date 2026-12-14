@@ -1,11 +1,28 @@
-export default function AdminPage() {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold text-gray-800 mb-4">Панель администратора</h1>
-        <p className="text-gray-500 mb-6">Это заглушка. Доступ только для тега Admin.</p>
-        <a href="/login" className="text-blue-600 hover:underline">Вернуться на страницу входа</a>
+import MapEditor from '@/components/map/MapEditor';
+
+// TODO: Заменить на реальную проверку авторизации
+async function checkIsAdmin() {
+  // Временно возвращаем true для разработки
+  return true; 
+}
+
+export default async function AdminPage() {
+  const isAdmin = await checkIsAdmin();
+
+  if (!isAdmin) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-red-600 mb-2">Доступ запрещён</h1>
+          <p className="text-gray-600">У вас нет прав администратора для редактирования карты.</p>
+        </div>
       </div>
-    </div>
+    );
+  }
+
+  return (
+    <main className="max-w-6xl mx-auto px-4 py-8">
+      <MapEditor />
+    </main>
   );
 }
