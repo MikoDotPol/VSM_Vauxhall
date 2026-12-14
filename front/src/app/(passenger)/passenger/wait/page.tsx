@@ -4,17 +4,18 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useSearch } from '@/contexts/SearchContext';
 import { StationCombobox } from '@/components/passenger/StationCombobox';
-import StationMap from '@/components/maps/StationMap';
+import MapViewer from '@/components/map/MapViewer';
 import { MAP_POINTS } from '@/lib/stationMap';
 import { ArrowLeft, Clock, Info, Coffee, ShoppingBag } from 'lucide-react';
 
 export default function WaitPage() {
   const { search, updateSearch } = useSearch();
 
+  // Состояние для select
   const [selectedFrom, setSelectedFrom] = useState<string | undefined>('entrance-main');
   const [selectedTo, setSelectedTo] = useState<string | undefined>('platform-3');
 
-  // Синхронизация: если выбран вокзал на главной — подставляем его
+  // Синхронизация: если выбран вокзал на главной - подставляем его
   useEffect(() => {
     const updates: Record<string, string> = {};
     if (!search.station && search.fromStation) {
@@ -31,7 +32,7 @@ export default function WaitPage() {
   const fromPoint = MAP_POINTS.find(p => p.id === selectedFrom);
   const toPoint = MAP_POINTS.find(p => p.id === selectedTo);
 
-  // Показываем только точки, у которых есть название (не waypoints)
+  // Показываем только точки, у которых есть название
   const selectablePoints = MAP_POINTS.filter(p => p.label && p.type !== 'waypoint');
 
   return (
@@ -71,9 +72,9 @@ export default function WaitPage() {
 
       {/* Навигация по вокзалу */}
       <section className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-4">
-        <h2 className="font-bold text-gray-800">Навигация по вокзалу</h2>
+        <h2 className="font-bold text-gray-800 text-lg">Навигация по вокзалу</h2>
         <p className="text-sm text-gray-600">
-          Выберите, где вы находитесь и куда нужно попасть. Маршрут построится автоматически.
+          Выберите точки на карте или используйте списки ниже. Маршрут построится автоматически.
         </p>
 
         {/* Селекторы точек */}
@@ -106,14 +107,12 @@ export default function WaitPage() {
           </div>
         </div>
 
-        {/* Карта */}
-        <StationMap
-          selectedFrom={selectedFrom}
-          selectedTo={selectedTo}
-          onFromChange={setSelectedFrom}
-          onToChange={setSelectedTo}
-        />
+        {/* Новая Canvas-карта */}
+        <div className="border border-gray-200 rounded-lg overflow-hidden">
+          <MapViewer />
+        </div>
 
+        {/* Текстовое описание */}
         {fromPoint && toPoint && (
           <p className="text-sm text-gray-600 flex items-center gap-2 pt-2 border-t border-gray-100">
             <span className="inline-block w-3 h-3 rounded-full bg-blue-600"></span>
