@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { Check, ChevronsUpDown, MapPin } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Check, ChevronsUpDown, MapPin, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,7 +17,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { STATIONS } from '@/lib/stations';
+import { fetchStations, type Station } from '@/lib/api';
 
 interface StationComboboxProps {
   value: string;
@@ -28,14 +28,33 @@ interface StationComboboxProps {
 export function StationCombobox({ value, onChange, placeholder }: StationComboboxProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const [stations, setStations] = useState<Station[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const filteredStations = STATIONS.filter(
+  useEffect(() => {
+    const loadStations = async () => {
+      try {
+        setIsLoading(true);
+        const data = await fetchStations();
+        setStations(data);
+      } catch (err) {
+        setError('Не удалось загрузить станции');
+        console.error('Failed to load stations:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadStations();
+  }, []);
+
+  const filteredStations = stations.filter(
     (station) =>
       station.title.toLowerCase().includes(search.toLowerCase()) ||
       station.city.toLowerCase().includes(search.toLowerCase())
   );
 
-  const selectedStation = STATIONS.find((s) => s.title === value);
+  const selectedStation = stations.find((s) => s.title === value);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -46,7 +65,12 @@ export function StationCombobox({ value, onChange, placeholder }: StationCombobo
           aria-expanded={open}
           className="w-full justify-between text-left font-normal"
         >
-          {selectedStation ? (
+          {isLoading ? (
+            <span className="flex items-center gap-2 text-gray-400">
+              <Loader2 size={16} className="animate-spin" />
+              Загрузка...
+            </span>
+          ) : selectedStation ? (
             <span className="flex items-center gap-2">
               <MapPin size={16} className="text-gray-400" />
               {selectedStation.title} ({selectedStation.city})
@@ -68,28 +92,39 @@ export function StationCombobox({ value, onChange, placeholder }: StationCombobo
             onValueChange={setSearch}
           />
           <CommandList className="max-h-60 overflow-y-auto">
-            <CommandEmpty>Станция не найдена.</CommandEmpty>
-            <CommandGroup>
-              {filteredStations.map((station) => (
-                <CommandItem
-                  key={station.code}
-                  value={station.code}
-                  onSelect={() => {
-                    onChange(station.title);
-                    setOpen(false);
-                    setSearch('');
-                  }}
-                >
-                  <Check
-                    className={cn(
-                      'mr-2 h-4 w-4',
-                      value === station.title ? 'opacity-100' : 'opacity-0'
-                    )}
-                  />
-                  {station.title} ({station.city})
-                </CommandItem>
-              ))}
-            </CommandGroup>
+            {isLoading ? (
+              <div className="flex items-center justify-center py-4">
+                <Loader2 size={16} className="animate-spin mr-2" />
+                <span className="text-sm text-gray-500">Загрузка...</span>
+              </div>
+            ) : error ? (
+              <div className="py-4 text-center text-sm text-red-500">{error}</div>
+            ) : (
+              <>
+                <CommandEmpty>Станция не найдена.</CommandEmpty>
+                <CommandGroup>
+                  {filteredStations.map((station) => (
+                    <CommandItem
+                      key={station.id}
+                      value={station.title}
+                      onSelect={() => {
+                        onChange(station.title);
+                        setOpen(false);
+                        setSearch('');
+                      }}
+                    >
+                      <Check
+                        className={cn(
+                          'mr-2 h-4 w-4',
+                          value === station.title ? 'opacity-100' : 'opacity-0'
+                        )}
+                      />
+                      {station.title} ({station.city})
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </>
+            )}
           </CommandList>
         </Command>
       </PopoverContent>

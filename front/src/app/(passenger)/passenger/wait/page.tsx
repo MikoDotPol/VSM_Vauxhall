@@ -1,21 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { useSearch } from '@/contexts/SearchContext';
 import { StationCombobox } from '@/components/passenger/StationCombobox';
 import MapViewer from '@/components/map/MapViewer';
-import { MAP_POINTS } from '@/lib/stationMap';
-import { ArrowLeft, Clock, Info, Coffee, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, Clock, Info, Coffee, ShoppingBag, MousePointerClick } from 'lucide-react';
 
 export default function WaitPage() {
   const { search, updateSearch } = useSearch();
 
-  // Состояние для select
-  const [selectedFrom, setSelectedFrom] = useState<string | undefined>('entrance-main');
-  const [selectedTo, setSelectedTo] = useState<string | undefined>('platform-3');
-
-  // Синхронизация: если выбран вокзал на главной - подставляем его
+  // Синхронизация: если выбран вокзал на главной — подставляем его
   useEffect(() => {
     const updates: Record<string, string> = {};
     if (!search.station && search.fromStation) {
@@ -28,12 +23,6 @@ export default function WaitPage() {
       updateSearch(updates);
     }
   }, [search.station, search.fromStation, search.waitTime, search.time, updateSearch]);
-
-  const fromPoint = MAP_POINTS.find(p => p.id === selectedFrom);
-  const toPoint = MAP_POINTS.find(p => p.id === selectedTo);
-
-  // Показываем только точки, у которых есть название
-  const selectablePoints = MAP_POINTS.filter(p => p.label && p.type !== 'waypoint');
 
   return (
     <div className="max-w-4xl mx-auto px-4 pt-6 pb-8 space-y-6">
@@ -72,56 +61,24 @@ export default function WaitPage() {
 
       {/* Навигация по вокзалу */}
       <section className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-4">
-        <h2 className="font-bold text-gray-800 text-lg">Навигация по вокзалу</h2>
-        <p className="text-sm text-gray-600">
-          Выберите точки на карте или используйте списки ниже. Маршрут построится автоматически.
-        </p>
-
-        {/* Селекторы точек */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs text-gray-500 mb-1">Я сейчас здесь</label>
-            <select
-              value={selectedFrom || ''}
-              onChange={(e) => setSelectedFrom(e.target.value || undefined)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">— выберите точку —</option>
-              {selectablePoints.map(p => (
-                <option key={p.id} value={p.id}>{p.label}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs text-gray-500 mb-1">Мне нужно в</label>
-            <select
-              value={selectedTo || ''}
-              onChange={(e) => setSelectedTo(e.target.value || undefined)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">— выберите точку —</option>
-              {selectablePoints.map(p => (
-                <option key={p.id} value={p.id}>{p.label}</option>
-              ))}
-            </select>
-          </div>
+        <div className="flex items-center justify-between">
+          <h2 className="font-bold text-gray-800 text-lg">Навигация по вокзалу</h2>
+          <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full font-medium">
+            Интерактивная карта
+          </span>
         </div>
-
-        {/* Новая Canvas-карта */}
-        <div className="border border-gray-200 rounded-lg overflow-hidden">
-          <MapViewer />
-        </div>
-
-        {/* Текстовое описание */}
-        {fromPoint && toPoint && (
-          <p className="text-sm text-gray-600 flex items-center gap-2 pt-2 border-t border-gray-100">
-            <span className="inline-block w-3 h-3 rounded-full bg-blue-600"></span>
-            <span className="font-medium">{fromPoint.label}</span>
-            <span className="text-gray-400">→</span>
-            <span className="inline-block w-3 h-3 rounded-full bg-red-600"></span>
-            <span className="font-medium">{toPoint.label}</span>
+        
+        <div className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
+          <MousePointerClick className="text-blue-600 mt-0.5 flex-shrink-0" size={18} />
+          <p className="text-sm text-gray-600">
+            <strong>Как построить маршрут:</strong> Кликните на карте, чтобы выбрать точку старта (появится зелёная метка S). 
+            Затем кликните на точку назначения (появится красная метка G и синий маршрут). 
+            Используйте <strong>колесо мыши</strong> для зума и <strong>зажатую левую кнопку</strong> для перемещения карты.
           </p>
-        )}
+        </div>
+
+        {/* Canvas-карта */}
+        <MapViewer />
       </section>
 
       {/* Информация о вокзале */}
