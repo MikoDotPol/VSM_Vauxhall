@@ -1,20 +1,25 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime
-from sqlalchemy.orm import relationship
-import datetime
+from sqlalchemy import Column, Integer, String, Float, ForeignKey
 from database import Base
 
-class Zone(Base):
-    __tablename__ = "zones"
+class Station(Base):
+    __tablename__ = "stations"
     id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, index=True)
-    type = Column(String)
-    parent_id = Column(Integer, ForeignKey("zones.id"), nullable=True)
-    capacity = Column(Integer, default=0)
-    current_count = Column(Integer, default=0) # Добавили для MVP
+    code = Column(String, unique=True, index=True)
+    title = Column(String, index=True)
+    city = Column(String, index=True)
+    latitude = Column(Float)
+    longitude = Column(Float)
+    address = Column(String, nullable=True)
 
-class Transition(Base):
-    __tablename__ = "transitions"
+class Train(Base):
+    __tablename__ = "trains"
     id = Column(Integer, primary_key=True, index=True)
-    name = Column(String)
-    zone_a_id = Column(Integer, ForeignKey("zones.id"))
-    zone_b_id = Column(Integer, ForeignKey("zones.id"))
+    train_number = Column(String, index=True)
+    train_type = Column(String)
+    from_station_id = Column(Integer, ForeignKey("stations.id"))
+    to_station_id = Column(Integer, ForeignKey("stations.id"), nullable=True)
+    departure_time = Column(String)
+    arrival_time = Column(String)
+    duration = Column(String)
+    price = Column(Integer)
+    platform = Column(String, nullable=True)
