@@ -1,22 +1,29 @@
 from pydantic import BaseModel
 from typing import Optional
 
-class ZoneCreate(BaseModel):
-    name: str
-    type: str
-    capacity: int = 100
-
-class ZoneResponse(BaseModel):
+class StationResponse(BaseModel):
     id: int
-    name: str
-    type: str
-    capacity: int
-    current_count: int
+    code: str
+    title: str
+    city: str
+    latitude: float
+    longitude: float
+    address: Optional[str] = None
 
     class Config:
         from_attributes = True
 
-class EventCreate(BaseModel):
-    transition_id: int
-    direction: str
-    count: int
+class TrainResponse(BaseModel):
+    id: int
+    train_number: str
+    train_type: str
+    from_station: str
+    to_station: str
+    departure_time: str
+    arrival_time: str
+    duration: str
+    price: int
+    platform: Optional[str] = None
+
+    class Config:
+        from_attributes = True
