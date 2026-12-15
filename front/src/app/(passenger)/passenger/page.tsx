@@ -1,24 +1,37 @@
 'use client';
 
 import { useState } from 'react';
-import { Calendar, Clock, Search } from 'lucide-react';
+import { Calendar, Clock, Search, AlertCircle } from 'lucide-react';
 import TripCard from '@/components/passenger/TripCard';
 import { StationCombobox } from '@/components/passenger/StationCombobox';
 import { useSearch } from '@/contexts/SearchContext';
-import { MOCK_SCHEDULE } from '@/lib/mockData';
+import { fetchSchedule, type Train } from '@/lib/api';
 
 export default function PassengerPage() {
   const { search, updateSearch } = useSearch(); 
   const [isSearching, setIsSearching] = useState(false);
-  const [results, setResults] = useState<typeof MOCK_SCHEDULE | null>(null);
+  const [results, setResults] = useState<Train[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSearching(true);
-    setTimeout(() => {
-      setResults(MOCK_SCHEDULE);
+    setError(null);
+    setResults(null);
+
+    try {
+      const data = await fetchSchedule(search.fromStation, search.toStation);
+      setResults(data);
+      
+      if (data.length === 0) {
+        setError('Рейсы не найдены. Попробуйте изменить параметры поиска.');
+      }
+    } catch (err) {
+      setError('Не удалось получить расписание. Убедитесь, что бэкенд запущен.');
+      console.error('Failed to fetch schedule:', err);
+    } finally {
       setIsSearching(false);
-    }, 800);
+    }
   };
 
   return (
@@ -80,9 +93,18 @@ export default function PassengerPage() {
         </form>
       </section>
 
-      {results && (
+      {error && (
+        <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg flex items-start gap-3">
+          <AlertCircle className="text-yellow-600 mt-0.5 flex-shrink-0" size={18} />
+          <p className="text-sm text-yellow-800">{error}</p>
+        </div>
+      )}
+
+      {results && results.length > 0 && (
         <section className="space-y-4 pb-8">
-          <h2 className="text-lg font-bold text-gray-800">Найденные рейсы</h2>
+          <h2 className="text-lg font-bold text-gray-800">
+            Найденные рейсы ({results.length})
+          </h2>
           {results.map((trip) => (
             <TripCard key={trip.id} trip={trip} />
           ))}
